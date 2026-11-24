@@ -1,0 +1,91 @@
+{
+  "analysis": {
+    "candidate_level": "str",
+    "primary_domain": "str",
+    "strengths": [
+      "<empty list>"
+    ],
+    "years_experience": "float"
+  },
+  "ats": {
+    "ats_score": "int",
+    "format_suggestions": [
+      "str"
+    ],
+    "matched_keywords": [
+      "str"
+    ],
+    "missing_keywords": [
+      "str"
+    ],
+    "target_role": "str"
+  },
+  "compliance": {
+    "blocking": "bool",
+    "compliant": "bool",
+    "reasons": [
+      "<empty list>"
+    ]
+  },
+  "contact": {
+    "email": "str",
+    "full_name": "str",
+    "links": [
+      "<empty list>"
+    ],
+    "location": "null",
+    "phone": "str"
+  },
+  "meta": {
+    "duration_ms": "int",
+    "llm_calls": "int",
+    "pii_masked": "bool",
+    "revision_applied": "bool"
+  },
+  "request_id": "str",
+  "resume": {
+    "certifications": [
+      "<empty list>"
+    ],
+    "education": [
+      "<empty list>"
+    ],
+    "experience": [
+      {
+        "bullets": [
+          "str"
+        ],
+        "company": "str",
+        "end_date": "str",
+        "job_title": "str",
+        "start_date": "str"
+      }
+    ],
+    "projects": [
+      {
+        "description": "str",
+        "name": "str"
+      }
+    ],
+    "skills": [
+      "str"
+    ],
+    "summary": "str"
+  },
+  "review": {
+    "issues": [
+      "<empty list>"
+    ],
+    "passed": "bool",
+    "scores": {
+      "consistency": "int",
+      "formatting": "int",
+      "grammar": "int",
+      "professionalism": "int"
+    }
+  },
+  "status": "str",
+  "warnings": [
+    "<empty list>"
+  ]
+}

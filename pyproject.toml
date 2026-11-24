@@ -1,0 +1,23 @@
+# Tool configuration. (pytest has its own pytest.ini.)
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = [".venv", "tests/snapshots"]
+
+[tool.ruff.lint]
+# A modest rule set aimed at REAL bugs, not style opinions:
+#   E4/E7/E9  import, statement and syntax errors      F   pyflakes: unused imports/variables, undefined names
+#   B         bugbear: common bug patterns (mutable defaults, bare excepts, ...)
+select = ["E4", "E7", "E9", "F", "B"]
+ignore = [
+    "B008",  # FastAPI's `Depends(...)` / `Header(...)` in argument defaults is the framework's documented pattern
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    "B011",  # `assert False` is used deliberately in a few negative tests
+    "B017",  # pytest.raises(Exception) is used where the exact type is irrelevant
+    "E731",  # tests assign small lambdas to names for readability
+    "E702",  # compact `a(); b()` lines are used in tests for the "arrange" steps
+]

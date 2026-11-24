@@ -1,0 +1,27 @@
+# Keep the build context small AND keep secrets out of the image.
+
+# Secrets and local config: NEVER bake these into an image
+.env
+.env.*
+
+# Version control and editors
+.git
+.gitignore
+.idea
+.DS_Store
+
+# Python artefacts
+.venv
+**/__pycache__
+*.pyc
+.pytest_cache
+.coverage
+
+# Not needed at run time
+logs
+tests
+loadtest
+Dockerfile
+docker-compose*.yml
+*.md
+requirements-dev.txt

@@ -1,0 +1,74 @@
+# Continuous integration. Deliberately thin: every real step is a `make` target that developers run locally
+# too (see the Makefile), so "passes on my machine" and "passes in CI" mean the same thing.
+#
+# NOTE: this file has been validated by tests/test_ci_workflow.py and each command was run locally,
+# but it has not yet been executed by GitHub Actions itself.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"  # weekly: NEW vulnerabilities appear in dependencies even when no code changes
+  workflow_dispatch:
+
+# Least privilege: the pipeline only needs to READ the repository.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older run instead of queueing behind it.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, tests, coverage gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"  # the same version the Docker image runs
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      # Runs ruff, then the whole suite (unit, adversarial, concurrency, scenarios, API-contract snapshots,
+      # deployment and docs checks) with a coverage threshold. Live-LLM tests are skipped by default.
+      - run: make ci PY=python
+
+  audit:
+    name: Dependency vulnerability scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: make audit PY=python
+
+  docker:
+    name: Build image and smoke-test the container
+    needs: [test]  # no point building an image from code whose tests fail
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      # Builds the image (on the runner's own architecture: this also proves a native linux/amd64 build),
+      # starts it with the production hardening flags and DUMMY secrets, waits for its healthcheck, runs the
+      # smoke test, and always removes the container. No real LLM or real secret is involved.
+      - run: make docker-smoke PY=python

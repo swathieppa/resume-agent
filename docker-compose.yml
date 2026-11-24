@@ -1,0 +1,89 @@
+# Run the whole service:
+#     docker compose up --build            # API only; uses YOUR machine's Ollama as the fallback LLM
+#     docker compose --profile local-llm up --build    # also runs an Ollama container (see the notes below)
+#
+# Secrets come from your shell or a `.env` file next to this file (Compose reads it for the ${...} values
+# below). They are handed to the container as environment variables; they are never copied into the image.
+name: resume-agent
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: resume-agent:local
+    init: true  # a tiny init process: forwards SIGTERM properly and reaps zombie processes
+
+    # Bound to localhost only. Put a reverse proxy / load balancer with TLS in front for real traffic.
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+
+    environment:
+      # ---- required: `compose up` stops with a clear message if either is missing ----
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY (in your shell or in .env)}
+      API_KEYS: ${API_KEYS:?Set API_KEYS, a comma-separated list of keys clients must send in X-API-Key}
+
+      # ---- LLM providers ----
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:14b}
+      # NOTE: deliberately NOT named OLLAMA_HOST. A developer's .env usually says http://localhost:11434, and
+      # inside a container "localhost" is the container itself, which would silently break the fallback.
+      # Default: the Ollama running on your own machine. With the local-llm profile, set it to http://ollama:11434
+      OLLAMA_HOST: ${DOCKER_OLLAMA_HOST:-http://host.docker.internal:11434}
+
+      # ---- behaviour (defaults match the application's own) ----
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_DIR: ""  # containers log to stdout (collected by Docker). The filesystem is read-only anyway.
+      REQUEST_DEADLINE_SECONDS: ${REQUEST_DEADLINE_SECONDS:-180}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-25}
+      MAX_PROFILE_CHARS: ${MAX_PROFILE_CHARS:-20000}
+      MAX_BODY_BYTES: ${MAX_BODY_BYTES:-262144}
+      MAX_CONCURRENT_REQUESTS: ${MAX_CONCURRENT_REQUESTS:-4}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-10}
+      RATE_LIMIT_BURST: ${RATE_LIMIT_BURST:-5}
+      CIRCUIT_FAILURE_THRESHOLD: ${CIRCUIT_FAILURE_THRESHOLD:-2}
+      CIRCUIT_RECOVERY_SECONDS: ${CIRCUIT_RECOVERY_SECONDS:-60}
+      METRICS_REQUIRE_AUTH: ${METRICS_REQUIRE_AUTH:-true}
+      # Interactive docs are OFF in the container. Docker-specific name on purpose (same trap as OLLAMA_HOST):
+      # a developer's .env says ENABLE_DOCS=true and Compose reads that file, which would silently turn them on.
+      ENABLE_DOCS: ${DOCKER_ENABLE_DOCS:-false}
+
+    # Lets the container reach services on the host (needed on Linux; Docker Desktop already provides it).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    # ---- hardening: least privilege ----
+    read_only: true            # the app writes nothing to disk
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL                    # no Linux capabilities: a web API needs none
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 512m            # measured: ~60 MB RSS under load, so this is generous headroom
+    cpus: 1.0
+
+    restart: unless-stopped
+    stop_grace_period: 200s    # just above the 190 s graceful shutdown: let in-flight requests finish
+    logging:                   # rotate Docker's own log files so they cannot fill the disk
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Optional local LLM for people who do NOT already run Ollama on their machine.
+  # Start it with:  docker compose --profile local-llm up
+  # Then download a model once:  docker compose exec ollama ollama pull qwen2.5:14b   (about 9 GB)
+  # And point the API at it:     DOCKER_OLLAMA_HOST=http://ollama:11434 docker compose --profile local-llm up
+  ollama:
+    profiles: ["local-llm"]
+    image: ollama/ollama:latest  # for production, pin a specific version tag instead of "latest"
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+    # (No published port: only the API container needs to reach it, over the private compose network.)
+
+volumes:
+  ollama-models:

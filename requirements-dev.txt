@@ -1,0 +1,10 @@
+# Everything needed to develop and test locally (NOT installed in the production image).
+-r requirements.txt
+
+pytest==8.3.4
+pytest-cov==7.1.0
+
+# Static checks, dependency vulnerability scan, and YAML parsing for the CI-workflow tests
+ruff==0.17.6
+pip-audit==2.10.1
+PyYAML==6.0.4

@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "str",
+    "message": "str"
+  },
+  "failed_stage": "null",
+  "request_id": "str"
+}

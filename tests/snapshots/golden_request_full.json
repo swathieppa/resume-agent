@@ -1,0 +1,34 @@
+{
+  "contact": {
+    "full_name": "Maria Gonzalez-Pérez",
+    "email": "maria.gp@example.com",
+    "phone": "(312) 555-0147",
+    "location": "Chicago, IL",
+    "links": ["linkedin.com/in/maria-gp", "https://github.com/maria-gp"]
+  },
+  "profile": {
+    "skills": ["Patient Assessment", "Epic EHR"],
+    "experience": [
+      {
+        "job_title": "Registered Nurse",
+        "company": "St. Mary's Hospital",
+        "start_date": "Aug 2018",
+        "end_date": "Present",
+        "description": "Provided direct care on a 32-bed medical-surgical unit."
+      }
+    ],
+    "projects": [
+      {
+        "name": "Fall Prevention Initiative",
+        "description": "Led a unit-wide program that reduced patient falls.",
+        "technologies": ["Epic", "Excel"]
+      }
+    ],
+    "education": [
+      {"degree": "BSN", "institution": "University of Illinois Chicago", "graduation_year": 2018}
+    ],
+    "certifications": ["BLS", "ACLS"]
+  },
+  "job_description": "Registered Nurse, Med-Surg. Requires BLS and ACLS.",
+  "target_role": "Registered Nurse"
+}
