@@ -5,7 +5,7 @@ runs in front of real users. Written for whoever owns the deployment decision.
 
 **Status key:** ✅ Verified (evidence given) · ⚠️ Partial (works, but with a stated gap) · ⬜ Open (not done; needs an owner or a decision)
 
-**Summary: ✅ 21 verified · ⚠️ 10 partial · ⬜ 19 open**
+**Summary: ✅ 24 verified · ⚠️ 8 partial · ⬜ 19 open**
 
 > **Verdict.** Ready for an **internal demo or a pilot with trusted users** behind a TLS-terminating proxy.
 > **Not yet ready for public production.** The blockers are not code defects; they are decisions and
@@ -78,13 +78,14 @@ Re-verify at any time: `make ci && make audit && make docker-smoke` (all three w
 |---|---|---|---|
 | E1 | Reproducible container image | ✅ | Multi-stage, 308 MB, healthcheck, no secrets or tests inside (verified by inspecting the image) |
 | E2 | Container smoke test | ✅ | `make docker-smoke`: 8/8 with dummy secrets in 11 s; 9/9 with a real resume against Docker Compose |
-| E3 | CI pipeline | ⚠️ | Lint, tests, coverage gate, audit and docker smoke are defined and structurally tested; every command ran locally. **It has not been executed by GitHub Actions** |
-| E4 | `linux/amd64` image | ⚠️ | Built only for `arm64` (this Mac). CI builds natively on `amd64` runners but that is unproven |
+| E3 | CI pipeline | ✅ | The first run on GitHub Actions passed all three jobs: lint + tests + 98% coverage gate, dependency audit, and image build + container smoke test (8/8). The weekly scheduled run has not triggered yet |
+| E4 | `linux/amd64` image | ✅ | The CI log shows the image built on an x86_64 runner (the dependency install inside the build downloaded `x86_64` wheels) and the container smoke test passed there; `arm64` was verified locally |
 | E5 | Container registry | ⬜ | Nowhere to publish images yet |
 | E6 | Versioning and release tags | ⬜ | Images are tagged `local` / `ci` only |
 | E7 | Deployment target and CD | ⬜ | No platform chosen (Kubernetes, ECS, Cloud Run, ...); no automated deployment |
 | E8 | Rollback procedure | ⬜ | Depends on the platform; graceful shutdown is ready for rolling updates |
-| E9 | Version-control state | ⬜ | The repository has **no commits and no remote** yet. Make the first commit and push before CI can run |
+| E9 | Version-control state | ✅ | The project is in a private GitHub repository with its history, and CI runs on every push and pull request. Commits are authored with a personal address, not a work one |
+| E10 | Branch protection | ⬜ | Nothing yet *requires* CI to pass before changes reach `main`. Enable branch protection: required status checks (the three CI jobs) and required review |
 
 ## F. Data and compliance
 

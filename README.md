@@ -392,9 +392,10 @@ developer's machine run the same commands. It has no secrets and read-only permi
 | `audit` | `make audit`: scan the pinned runtime dependencies for known vulnerabilities | any known vulnerability |
 | `docker` | `make docker-smoke`: build the image, run it with the production hardening flags and dummy secrets, smoke-test it | runs only if `test` passed |
 
-The workflow has been checked by [tests/test_ci_workflow.py](tests/test_ci_workflow.py) and every command was run
-locally, but it has **not yet been executed by GitHub Actions itself**. Deployment is deliberately not automated yet;
-see the [deployment checklist](docs/DEPLOYMENT_CHECKLIST.md) for what that needs.
+The workflow is checked by [tests/test_ci_workflow.py](tests/test_ci_workflow.py), and its first run on GitHub Actions
+passed all three jobs (the image was built on an x86_64 runner). Nothing yet *requires* CI to pass before a merge
+(branch protection is not enabled), and deployment is deliberately not automated yet; see the
+[deployment checklist](docs/DEPLOYMENT_CHECKLIST.md) for what those need.
 
 ### Project layout
 

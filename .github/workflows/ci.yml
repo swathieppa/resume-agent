@@ -1,8 +1,7 @@
 # Continuous integration. Deliberately thin: every real step is a `make` target that developers run locally
 # too (see the Makefile), so "passes on my machine" and "passes in CI" mean the same thing.
 #
-# NOTE: this file has been validated by tests/test_ci_workflow.py and each command was run locally,
-# but it has not yet been executed by GitHub Actions itself.
+# This file is validated by tests/test_ci_workflow.py. Its first run on GitHub Actions passed all three jobs.
 name: CI
 
 on:
