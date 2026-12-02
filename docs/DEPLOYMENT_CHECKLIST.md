@@ -85,7 +85,7 @@ Re-verify at any time: `make ci && make audit && make docker-smoke` (all three w
 | E7 | Deployment target and CD | ⬜ | No platform chosen (Kubernetes, ECS, Cloud Run, ...); no automated deployment |
 | E8 | Rollback procedure | ⬜ | Depends on the platform; graceful shutdown is ready for rolling updates |
 | E9 | Version-control state | ✅ | The project is in a private GitHub repository with its history, and CI runs on every push and pull request. Commits are authored with a personal address, not a work one |
-| E10 | Branch protection | ⬜ | Nothing yet *requires* CI to pass before changes reach `main`. Enable branch protection: required status checks (the three CI jobs) and required review |
+| E10 | Branch protection | ⬜ | Nothing yet *requires* CI to pass before changes reach `main`. Attempted via the API and refused: GitHub does not offer branch protection on private repositories of a free account. Current mitigation: collaborators get Read access only. To close it, make the repo public or upgrade the plan, then require the three CI jobs and one review |
 
 ## F. Data and compliance
 
