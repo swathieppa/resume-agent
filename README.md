@@ -17,6 +17,8 @@ Client ─▶ FastAPI ─▶ Authentication ─▶ Rate limit ─▶ Concurrency
                                   Logs + Prometheus metrics on every layer
 ```
 
+**New here?** Read the [architecture in one page](docs/ARCHITECTURE.md) (diagram, where code overrides the LLM, failure handling).
+
 **Contents:** [Quick start](#quick-start) · [Using the API](#using-the-api) · [How it works](#how-it-works) ·
 [Configuration](#configuration-reference) · [Security model](#security-model) · [Operations runbook](#operations-runbook) ·
 [Development](#development) · [Known limitations](#known-limitations) · [Assignment map](#assignment-requirements-map)
