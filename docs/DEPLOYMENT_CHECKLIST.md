@@ -5,7 +5,7 @@ runs in front of real users. Written for whoever owns the deployment decision.
 
 **Status key:** ✅ Verified (evidence given) · ⚠️ Partial (works, but with a stated gap) · ⬜ Open (not done; needs an owner or a decision)
 
-**Summary: ✅ 24 verified · ⚠️ 8 partial · ⬜ 19 open**
+**Summary: ✅ 25 verified · ⚠️ 8 partial · ⬜ 18 open**
 
 > **Verdict.** Ready for an **internal demo or a pilot with trusted users** behind a TLS-terminating proxy.
 > **Not yet ready for public production.** The blockers are not code defects; they are decisions and
@@ -85,7 +85,7 @@ Re-verify at any time: `make ci && make audit && make docker-smoke` (all three w
 | E7 | Deployment target and CD | ⬜ | No platform chosen (Kubernetes, ECS, Cloud Run, ...); no automated deployment |
 | E8 | Rollback procedure | ⬜ | Depends on the platform; graceful shutdown is ready for rolling updates |
 | E9 | Version-control state | ✅ | The project is in a private GitHub repository with its history, and CI runs on every push and pull request. Commits are authored with a personal address, not a work one |
-| E10 | Branch protection | ⬜ | Nothing yet *requires* CI to pass before changes reach `main`. Attempted via the API and refused: GitHub does not offer branch protection on private repositories of a free account. Current mitigation: collaborators get Read access only. To close it, make the repo public or upgrade the plan, then require the three CI jobs and one review |
+| E10 | Branch protection | ✅ | Enabled on `main` once the repository became public: the three CI jobs must pass (branch up to date) and one approving review is required; force-pushes and deletion are blocked. The owner can still override (`enforce_admins` is off), so this guards collaborators, not the owner |
 
 ## F. Data and compliance
 

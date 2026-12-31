@@ -395,9 +395,9 @@ developer's machine run the same commands. It has no secrets and read-only permi
 | `docker` | `make docker-smoke`: build the image, run it with the production hardening flags and dummy secrets, smoke-test it | runs only if `test` passed |
 
 The workflow is checked by [tests/test_ci_workflow.py](tests/test_ci_workflow.py), and its first run on GitHub Actions
-passed all three jobs (the image was built on an x86_64 runner). Nothing yet *requires* CI to pass before a merge
-(branch protection is not enabled), and deployment is deliberately not automated yet; see the
-[deployment checklist](docs/DEPLOYMENT_CHECKLIST.md) for what those need.
+passed all three jobs (the image was built on an x86_64 runner). Branch protection on `main` requires the three CI
+jobs to pass and one approving review before a merge (the repository owner can override), and deployment is
+deliberately not automated yet; see the [deployment checklist](docs/DEPLOYMENT_CHECKLIST.md) for what that needs.
 
 ### Project layout
 
